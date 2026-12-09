@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Route, Routes } from "react-router-dom";
 
 // LAYOUT
@@ -50,9 +51,12 @@ function AppContent() {
     closeFavorites,
   } = useUIState();
 
-  // CATALOG FILTERS
-  const { selectedCategory, setSelectedCategory, searchQuery, setSearchQuery } =
-    useCatalogFilters();
+  // PRODUCTS FILTERS
+  const { selectedCategory, setSelectedCategory } = useCatalogFilters();
+
+  // INDEPENDENT SEARCH
+  const [productSearchQuery, setProductSearchQuery] = useState("");
+  const [gameSearchQuery, setGameSearchQuery] = useState("");
 
   // FAVORITE PRODUCTS AND GAMES
   const favoriteProducts = useFavoriteProducts(favoriteIds);
@@ -112,8 +116,8 @@ function AppContent() {
               onToggleFavorite={toggleFavorite}
               selectedCategory={selectedCategory}
               onCategoryChange={setSelectedCategory}
-              searchQuery={searchQuery}
-              onSearchChange={setSearchQuery}
+              searchQuery={productSearchQuery}
+              onSearchChange={setProductSearchQuery}
             />
           }
         />
@@ -126,8 +130,8 @@ function AppContent() {
               onAddToCart={addToCart}
               favoriteIds={favoriteIds}
               onToggleFavorite={toggleFavorite}
-              searchQuery={searchQuery}
-              onSearchChange={setSearchQuery}
+              searchQuery={gameSearchQuery}
+              onSearchChange={setGameSearchQuery}
             />
           }
         />

@@ -387,3 +387,58 @@ html:has(.gamezone-app[data-theme="light"])::-webkit-scrollbar-thumb {
 html:has(.gamezone-app[data-theme="light"])::-webkit-scrollbar-thumb:hover {
   background: linear-gradient(180deg, #dc2626, #a21caf, #6d28d9);
 }
+/* ==================================
+   PRODUCTS - LIGHT THEME FIX
+================================== */
+
+/* Product cards */
+[data-theme="light"] #products .group {
+  background-color: #e7e4ef !important;
+  border-color: #d2cedd !important;
+}
+
+/* Product image area */
+[data-theme="light"] #products .group > div:first-child {
+  background-color: #dedbe8 !important;
+}
+
+/* Product information area */
+[data-theme="light"] #products .group > div:last-child {
+  background-color: #e7e4ef !important;
+}
+
+/* Product headings */
+[data-theme="light"] #products .group h3 {
+  color: #292638 !important;
+}
+
+/* Product descriptions */
+[data-theme="light"] #products .group p {
+  color: #686477 !important;
+}
+
+/* Product category */
+[data-theme="light"] #products .group span {
+  color: #9333ea;
+}
+
+/* Product price */
+[data-theme="light"] #products .group span.text-purple-400,
+[data-theme="light"] #products .group span.text-purple-600 {
+  color: #9333ea !important;
+}
+
+/* Keep rating yellow */
+[data-theme="light"] #products .group .text-yellow-400 {
+  color: #eab308 !important;
+}
+
+/* Favorite button */
+[data-theme="light"] #products .group button.bg-black\/60 {
+  background-color: rgba(0, 0, 0, 0.6) !important;
+}
+
+/* Cart button */
+[data-theme="light"] #products .group button.bg-linear-to-r {
+  color: white !important;
+}

@@ -3,9 +3,16 @@ import { Search, X } from "lucide-react";
 interface SearchBarProps {
   value: string;
   onChange: (value: string) => void;
+  placeholder?: string;
+  ariaLabel?: string;
 }
 
-function SearchBar({ value, onChange }: SearchBarProps) {
+function SearchBar({
+  value,
+  onChange,
+  placeholder = "Search...",
+  ariaLabel = "Search",
+}: SearchBarProps) {
   return (
     <div className="relative w-full max-w-md">
       <Search
@@ -17,8 +24,8 @@ function SearchBar({ value, onChange }: SearchBarProps) {
         type="text"
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        placeholder="Search products and games..."
-        aria-label="Search products and games"
+        placeholder={placeholder}
+        aria-label={ariaLabel}
         className="w-full rounded-xl border border-white/10 bg-[#151520] py-4 pl-12 pr-12 text-white outline-none transition placeholder:text-gray-500 focus:border-purple-500"
       />
 

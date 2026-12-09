@@ -21,8 +21,9 @@ interface HomeProps {
 function Home({ onAddToCart, favoriteIds, onToggleFavorite }: HomeProps) {
   const [selectedCategory, setSelectedCategory] = useState("All");
 
-  // Общее состояние поиска для товаров и игр
-  const [searchQuery, setSearchQuery] = useState("");
+  // INDEPENDENT SEARCH
+  const [productSearchQuery, setProductSearchQuery] = useState("");
+  const [gameSearchQuery, setGameSearchQuery] = useState("");
 
   const categories = [
     { name: "Keyboards", icon: Keyboard },
@@ -31,7 +32,7 @@ function Home({ onAddToCart, favoriteIds, onToggleFavorite }: HomeProps) {
     { name: "Monitors", icon: Monitor },
   ];
 
-  // Выбор категории
+  // CATEGORY SELECTION
   const handleCategoryClick = (category: string) => {
     setSelectedCategory(category);
 
@@ -150,24 +151,24 @@ function Home({ onAddToCart, favoriteIds, onToggleFavorite }: HomeProps) {
         </div>
       </section>
 
-      {/* PRODUCTS + SHARED SEARCH */}
+      {/* PRODUCTS */}
       <Products
         onAddToCart={onAddToCart}
         favoriteIds={favoriteIds}
         onToggleFavorite={onToggleFavorite}
         selectedCategory={selectedCategory}
         onCategoryChange={setSelectedCategory}
-        searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
+        searchQuery={productSearchQuery}
+        onSearchChange={setProductSearchQuery}
       />
 
-      {/* GAMES + SHARED SEARCH */}
+      {/* GAMES */}
       <Games
         onAddToCart={onAddToCart}
         favoriteIds={favoriteIds}
         onToggleFavorite={onToggleFavorite}
-        searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
+        searchQuery={gameSearchQuery}
+        onSearchChange={setGameSearchQuery}
       />
 
       {/* PROMOTION */}

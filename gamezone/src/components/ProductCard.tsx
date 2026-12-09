@@ -1,5 +1,6 @@
 import type { Product } from "../types/Product";
-import { ShoppingCart, Star, Heart } from "lucide-react";
+
+import { ShoppingCart, Heart } from "lucide-react";
 
 interface ProductCardProps {
   product: Product;
@@ -15,52 +16,66 @@ function ProductCard({
   onToggleFavorite,
 }: ProductCardProps) {
   return (
-    <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#151520] transition hover:border-purple-500">
-      <div className="relative">
+    <div className="group flex h-full flex-col overflow-hidden rounded-xl border border-gray-200 bg-white transition hover:-translate-y-1 hover:border-purple-500 dark:border-white/10 dark:bg-[#15151f]">
+      {/* IMAGE */}
+      <div className="relative overflow-hidden bg-gray-100 dark:bg-[#20202c]">
         <img
           src={product.image}
           alt={product.name}
-          className="h-52 w-full object-cover"
+          loading="lazy"
+          decoding="async"
+          className="aspect-4/3 w-full object-cover transition duration-300 group-hover:scale-105"
         />
 
+        {/* FAVORITES */}
         <button
+          type="button"
           onClick={() => onToggleFavorite(product.id)}
           aria-label={
             isFavorite
               ? `Remove ${product.name} from favorites`
               : `Add ${product.name} to favorites`
           }
-          className="absolute right-3 top-3 rounded-full bg-black/60 p-3 text-white backdrop-blur transition hover:bg-purple-600"
+          aria-pressed={isFavorite}
+          className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-black/60 text-white backdrop-blur-sm transition hover:scale-110"
         >
           <Heart
-            size={20}
-            fill={isFavorite ? "currentColor" : "none"}
-            className={isFavorite ? "text-red-500" : ""}
+            size={18}
+            className={isFavorite ? "fill-red-500 text-red-500" : "text-white"}
           />
         </button>
       </div>
 
-      <div className="p-5">
-        <h3 className="text-lg font-bold">{product.name}</h3>
+      {/* INFORMATION */}
+      <div className="flex flex-1 flex-col p-3 sm:p-4">
+        {/* CATEGORY */}
+        <span className="text-[10px] font-bold uppercase tracking-wider text-purple-500">
+          {product.category}
+        </span>
 
-        <p className="mt-2 text-sm text-gray-400">{product.description}</p>
+        {/* NAME */}
+        <h3 className="mt-2 line-clamp-2 min-h-12 text-sm font-bold text-gray-900 dark:text-white sm:text-base">
+          {product.name}
+        </h3>
 
-        <div className="mt-3 flex items-center gap-2 text-yellow-400">
-          <Star size={16} fill="currentColor" />
-          <span>{product.rating}</span>
-        </div>
+        {/* DESCRIPTION */}
+        <p className="mt-2 line-clamp-1 min-h-5 text-xs text-gray-500 dark:text-gray-400">
+          {product.description}
+        </p>
 
-        <div className="mt-5 flex items-center justify-between">
-          <span className="text-xl font-bold text-purple-400">
+        {/* PRICE + CART */}
+        <div className="mt-auto flex items-center justify-between gap-2 pt-4">
+          <span className="text-base font-black text-purple-600 dark:text-purple-400 sm:text-lg">
             ${product.price.toFixed(2)}
           </span>
 
           <button
+            type="button"
             onClick={() => onAddToCart(product)}
             aria-label={`Add ${product.name} to cart`}
-            className="rounded-xl bg-purple-600 p-3 transition hover:bg-purple-700"
+            className="rounded-lg bg-linear-to-r from-red-500 to-purple-600 p-2.5 text-white shadow-lg shadow-purple-500/20 transition hover:scale-105"
           >
-            <ShoppingCart size={20} />
+            <ShoppingCart size={18} />
           </button>
         </div>
       </div>

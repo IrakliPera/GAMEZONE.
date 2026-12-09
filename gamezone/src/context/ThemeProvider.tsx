@@ -15,6 +15,10 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
   });
 
   useEffect(() => {
+    // Apply theme to HTML
+    document.documentElement.setAttribute("data-theme", theme);
+
+    // Save theme
     localStorage.setItem("gamezone-theme", theme);
   }, [theme]);
 

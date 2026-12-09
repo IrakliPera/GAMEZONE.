@@ -1,10 +1,20 @@
 import { useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  SlidersHorizontal,
+  ArrowUpDown,
+  RotateCcw,
+} from "lucide-react";
 
 import ProductCard from "./ProductCard";
 import SearchBar from "./SearchBar";
 
-import { useProductFilters } from "../hooks/useProductFilters";
+import {
+  useProductFilters,
+  type ProductSortOption,
+} from "../hooks/useProductFilters";
+
 import type { Product } from "../types/Product";
 
 interface ProductsProps {
@@ -28,12 +38,23 @@ export default function Products({
   searchQuery = "",
   onSearchChange,
 }: ProductsProps) {
+  const [minPrice, setMinPrice] = useState("");
+  const [maxPrice, setMaxPrice] = useState("");
+
+  const [sortOption, setSortOption] = useState<ProductSortOption>("default");
+
   const [pagination, setPagination] = useState({
-    filter: `${selectedCategory}|${searchQuery}`,
+    filter: "",
     page: 1,
   });
 
-  const filterKey = `${selectedCategory}|${searchQuery}`;
+  const filterKey = [
+    selectedCategory,
+    searchQuery,
+    minPrice,
+    maxPrice,
+    sortOption,
+  ].join("|");
 
   const currentPage = pagination.filter === filterKey ? pagination.page : 1;
 
@@ -44,19 +65,31 @@ export default function Products({
     });
   };
 
-  // PRODUCT FILTERS
   const { categories, filteredProducts } = useProductFilters(
     selectedCategory,
     searchQuery,
+    minPrice,
+    maxPrice,
+    sortOption,
   );
 
-  // PAGINATION
+  const invalidPriceRange =
+    minPrice !== "" && maxPrice !== "" && Number(minPrice) > Number(maxPrice);
+
   const totalPages = Math.ceil(filteredProducts.length / ITEMS_PER_PAGE);
 
   const currentProducts = filteredProducts.slice(
     (currentPage - 1) * ITEMS_PER_PAGE,
     currentPage * ITEMS_PER_PAGE,
   );
+
+  const resetFilters = () => {
+    setMinPrice("");
+    setMaxPrice("");
+    setSortOption("default");
+    onSearchChange?.("");
+    onCategoryChange?.("All");
+  };
 
   return (
     <section
@@ -117,8 +150,115 @@ export default function Products({
         ))}
       </div>
 
+      {/* SORTING AND PRICE FILTER */}
+      <div className="mb-7 rounded-xl border border-gray-200 bg-gray-50 p-4 dark:border-white/10 dark:bg-[#151520]">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <SlidersHorizontal size={18} className="text-purple-500" />
+
+            <h3 className="font-bold text-gray-900 dark:text-white">
+              Filters & Sorting
+            </h3>
+          </div>
+
+          <button
+            type="button"
+            onClick={resetFilters}
+            className="flex items-center gap-2 text-xs font-semibold text-purple-500 transition hover:text-purple-400"
+          >
+            <RotateCcw size={14} />
+            Reset filters
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+          {/* PRICE FILTER */}
+          <div>
+            <label className="mb-3 flex items-center gap-2 text-sm font-semibold text-gray-800 dark:text-gray-200">
+              <span className="text-purple-500">$</span>
+              Price Range
+            </label>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label
+                  htmlFor="min-price"
+                  className="mb-1 block text-xs text-gray-500 dark:text-gray-400"
+                >
+                  Minimum Price
+                </label>
+
+                <input
+                  id="min-price"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  placeholder="Min $"
+                  value={minPrice}
+                  onChange={(event) => setMinPrice(event.target.value)}
+                  className="w-full rounded-lg border border-gray-200 bg-white px-3 py-3 text-sm text-gray-900 outline-none transition focus:border-purple-500 dark:border-white/10 dark:bg-[#09090f] dark:text-white"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="max-price"
+                  className="mb-1 block text-xs text-gray-500 dark:text-gray-400"
+                >
+                  Maximum Price
+                </label>
+
+                <input
+                  id="max-price"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  placeholder="Max $"
+                  value={maxPrice}
+                  onChange={(event) => setMaxPrice(event.target.value)}
+                  className="w-full rounded-lg border border-gray-200 bg-white px-3 py-3 text-sm text-gray-900 outline-none transition focus:border-purple-500 dark:border-white/10 dark:bg-[#09090f] dark:text-white"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* SORTING */}
+          <div>
+            <label
+              htmlFor="product-sort"
+              className="mb-3 flex items-center gap-2 text-sm font-semibold text-gray-800 dark:text-gray-200"
+            >
+              <ArrowUpDown size={17} className="text-purple-500" />
+              Sort Products
+            </label>
+
+            <select
+              id="product-sort"
+              value={sortOption}
+              onChange={(event) =>
+                setSortOption(event.target.value as ProductSortOption)
+              }
+              className="w-full rounded-lg border border-gray-200 bg-white px-3 py-3 text-sm text-gray-900 outline-none transition focus:border-purple-500 dark:border-white/10 dark:bg-[#09090f] dark:text-white"
+            >
+              <option value="default">Default</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+              <option value="name-asc">Name: A to Z</option>
+              <option value="name-desc">Name: Z to A</option>
+              <option value="rating-desc">Highest Rated</option>
+            </select>
+          </div>
+        </div>
+
+        {invalidPriceRange && (
+          <p className="mt-3 text-xs font-medium text-red-500">
+            Minimum price cannot be greater than maximum price.
+          </p>
+        )}
+      </div>
+
       {/* PRODUCTS */}
-      {currentProducts.length > 0 ? (
+      {!invalidPriceRange && currentProducts.length > 0 ? (
         <>
           <div className="grid grid-cols-2 gap-5 p-2 sm:grid-cols-3 lg:grid-cols-4">
             {currentProducts.map((product) => (
@@ -184,7 +324,7 @@ export default function Products({
           </h3>
 
           <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-            Try another search or category.
+            Try changing your search or filters.
           </p>
         </div>
       )}
