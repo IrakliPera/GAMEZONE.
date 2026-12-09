@@ -1,11 +1,11 @@
 import { useState } from "react";
-import { useLocation } from "react-router-dom";
-
-import { products } from "../data/products";
-import type { Product } from "../types/Product";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import ProductCard from "./ProductCard";
 import SearchBar from "./SearchBar";
+
+import { useProductFilters } from "../hooks/useProductFilters";
+import type { Product } from "../types/Product";
 
 interface ProductsProps {
   onAddToCart: (product: Product) => void;
@@ -17,105 +17,99 @@ interface ProductsProps {
   onSearchChange?: (query: string) => void;
 }
 
-function Products({
+const ITEMS_PER_PAGE = 4;
+
+export default function Products({
   onAddToCart,
   favoriteIds,
   onToggleFavorite,
-  selectedCategory,
+  selectedCategory = "All",
   onCategoryChange,
-  searchQuery,
+  searchQuery = "",
   onSearchChange,
 }: ProductsProps) {
-  const location = useLocation();
-
-  // Проверяем, открыта ли отдельная страница Products
-  const isProductsPage = location.pathname === "/products";
-
-  // Локальные состояния для отдельной страницы
-  const [localCategory, setLocalCategory] = useState("All");
-  const [localSearchQuery, setLocalSearchQuery] = useState("");
-
-  // Если передано общее состояние с Home, используем его
-  const activeCategory = selectedCategory ?? localCategory;
-  const activeSearchQuery = searchQuery ?? localSearchQuery;
-
-  const categories = ["All", "Keyboards", "Mouse", "Headphones", "Monitors"];
-
-  // Изменение категории
-  const handleCategoryChange = (category: string) => {
-    setLocalCategory(category);
-    onCategoryChange?.(category);
-  };
-
-  // Изменение поиска
-  const handleSearchChange = (query: string) => {
-    setLocalSearchQuery(query);
-    onSearchChange?.(query);
-  };
-
-  // Фильтрация товаров
-  const filteredProducts = products.filter((product) => {
-    const matchesCategory =
-      activeCategory === "All" || product.category === activeCategory;
-
-    const query = activeSearchQuery.trim().toLowerCase();
-
-    const matchesSearch =
-      product.name.toLowerCase().includes(query) ||
-      product.category.toLowerCase().includes(query) ||
-      product.description.toLowerCase().includes(query);
-
-    return matchesCategory && matchesSearch;
+  const [pagination, setPagination] = useState({
+    filter: `${selectedCategory}|${searchQuery}`,
+    page: 1,
   });
 
-  // Сброс поиска и категории
-  const handleResetFilters = () => {
-    handleSearchChange("");
-    handleCategoryChange("All");
+  const filterKey = `${selectedCategory}|${searchQuery}`;
+
+  const currentPage = pagination.filter === filterKey ? pagination.page : 1;
+
+  const changePage = (page: number) => {
+    setPagination({
+      filter: filterKey,
+      page,
+    });
   };
+
+  // PRODUCT FILTERS
+  const { categories, filteredProducts } = useProductFilters(
+    selectedCategory,
+    searchQuery,
+  );
+
+  // PAGINATION
+  const totalPages = Math.ceil(filteredProducts.length / ITEMS_PER_PAGE);
+
+  const currentProducts = filteredProducts.slice(
+    (currentPage - 1) * ITEMS_PER_PAGE,
+    currentPage * ITEMS_PER_PAGE,
+  );
 
   return (
     <section
       id="products"
-      className="mx-auto max-w-7xl scroll-mt-24 px-4 py-20 sm:px-6"
+      className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8"
     >
-      {/* SECTION TITLE */}
-      <div className="mb-8">
-        <p className="font-bold uppercase tracking-widest text-purple-500">
-          Our Collection
-        </p>
+      {/* HEADER */}
+      <div className="mb-6 flex items-center justify-between gap-3">
+        <div>
+          <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.2em] text-purple-500">
+            Gaming accessories
+          </p>
 
-        {isProductsPage ? (
-          <h1 className="mt-2 text-3xl font-black sm:text-4xl">
-            Gaming Products & Accessories
-          </h1>
-        ) : (
-          <h2 className="mt-2 text-3xl font-black sm:text-4xl">
-            Featured Products
+          <h2 className="text-2xl font-black text-gray-900 dark:text-white sm:text-3xl">
+            Our{" "}
+            <span className="bg-linear-to-r from-red-500 to-purple-500 bg-clip-text text-transparent">
+              Products
+            </span>
           </h2>
-        )}
+
+          <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+            Find the best equipment for your setup.
+          </p>
+        </div>
+
+        <span className="shrink-0 rounded-lg border border-purple-500/20 bg-purple-500/10 px-3 py-2 text-xs font-bold text-purple-500">
+          {filteredProducts.length} Products
+        </span>
       </div>
 
       {/* SEARCH */}
-      <div className="mb-8">
-        <SearchBar value={activeSearchQuery} onChange={handleSearchChange} />
+      <div className="mb-6">
+        <SearchBar
+          value={searchQuery}
+          onChange={(value) => onSearchChange?.(value)}
+        />
 
-        <p className="mt-2 text-xs text-gray-400">
-          Search gaming equipment and video games in one place.
+        <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
+          Search by product name, category or description.
         </p>
       </div>
 
-      {/* CATEGORY FILTERS */}
-      <div className="mb-10 flex flex-wrap gap-3">
+      {/* CATEGORIES */}
+      <div className="mb-6 flex flex-wrap gap-2">
         {categories.map((category) => (
           <button
-            type="button"
             key={category}
-            onClick={() => handleCategoryChange(category)}
-            className={`rounded-xl px-5 py-3 font-semibold transition ${
-              activeCategory === category
-                ? "bg-purple-600 text-white"
-                : "bg-[#20202c] text-gray-300 hover:bg-purple-700"
+            type="button"
+            onClick={() => onCategoryChange?.(category)}
+            className={`rounded-lg px-4 py-2 text-sm font-semibold transition ${
+              selectedCategory === category
+                ? "bg-linear-to-r from-red-500 to-purple-600 text-white shadow-lg shadow-purple-500/20"
+                : "border border-gray-200 text-gray-700 hover:border-purple-500 hover:text-purple-500 dark:border-white/10 dark:text-gray-300"
             }`}
           >
             {category}
@@ -123,45 +117,77 @@ function Products({
         ))}
       </div>
 
-      {/* RESULTS COUNT */}
-      <p className="mb-6 text-sm text-gray-400">
-        Found {filteredProducts.length} products
-      </p>
+      {/* PRODUCTS */}
+      {currentProducts.length > 0 ? (
+        <>
+          <div className="grid grid-cols-2 gap-5 p-2 sm:grid-cols-3 lg:grid-cols-4">
+            {currentProducts.map((product) => (
+              <ProductCard
+                key={product.id}
+                product={product}
+                onAddToCart={onAddToCart}
+                isFavorite={favoriteIds.includes(product.id)}
+                onToggleFavorite={onToggleFavorite}
+              />
+            ))}
+          </div>
 
-      {/* PRODUCTS GRID */}
-      {filteredProducts.length > 0 ? (
-        <div className="grid grid-cols-1 gap-6 min-[480px]:grid-cols-2 lg:grid-cols-4">
-          {filteredProducts.map((product) => (
-            <ProductCard
-              key={product.id}
-              product={product}
-              onAddToCart={onAddToCart}
-              isFavorite={favoriteIds.includes(product.id)}
-              onToggleFavorite={onToggleFavorite}
-            />
-          ))}
-        </div>
+          {/* PAGINATION */}
+          {totalPages > 1 && (
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-2">
+              <button
+                type="button"
+                onClick={() => changePage(Math.max(1, currentPage - 1))}
+                disabled={currentPage === 1}
+                className="flex h-9 items-center gap-1 rounded-lg border border-gray-200 px-3 text-sm font-semibold text-gray-700 transition hover:border-purple-500 hover:text-purple-500 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/10 dark:text-gray-300"
+              >
+                <ChevronLeft size={16} />
+                Previous
+              </button>
+
+              {Array.from({ length: totalPages }, (_, index) => index + 1).map(
+                (page) => (
+                  <button
+                    key={page}
+                    type="button"
+                    onClick={() => changePage(page)}
+                    aria-current={currentPage === page ? "page" : undefined}
+                    className={`h-9 min-w-9 rounded-lg px-3 text-sm font-bold transition ${
+                      currentPage === page
+                        ? "bg-linear-to-r from-red-500 to-purple-600 text-white shadow-lg shadow-purple-500/20"
+                        : "border border-gray-200 text-gray-700 hover:border-purple-500 hover:text-purple-500 dark:border-white/10 dark:text-gray-300"
+                    }`}
+                  >
+                    {page}
+                  </button>
+                ),
+              )}
+
+              <button
+                type="button"
+                onClick={() =>
+                  changePage(Math.min(totalPages, currentPage + 1))
+                }
+                disabled={currentPage === totalPages}
+                className="flex h-9 items-center gap-1 rounded-lg border border-gray-200 px-3 text-sm font-semibold text-gray-700 transition hover:border-purple-500 hover:text-purple-500 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/10 dark:text-gray-300"
+              >
+                Next
+                <ChevronRight size={16} />
+              </button>
+            </div>
+          )}
+        </>
       ) : (
-        <div className="rounded-2xl border border-white/10 bg-[#151520] px-6 py-12 text-center">
-          <h3 className="text-xl font-bold">No matching products found</h3>
+        <div className="rounded-xl border border-gray-200 bg-gray-50 py-10 text-center dark:border-white/10 dark:bg-[#15151f]">
+          <h3 className="font-bold text-gray-900 dark:text-white">
+            No products found
+          </h3>
 
-          <p className="mt-2 text-gray-400">
-            {activeSearchQuery
-              ? "Your matching games, if any, will appear in the Games section below."
-              : "Try selecting a different category."}
+          <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+            Try another search or category.
           </p>
-
-          <button
-            type="button"
-            onClick={handleResetFilters}
-            className="mt-6 rounded-xl bg-purple-600 px-6 py-3 font-semibold text-white transition hover:bg-purple-700"
-          >
-            Reset filters
-          </button>
         </div>
       )}
     </section>
   );
 }
-
-export default Products;

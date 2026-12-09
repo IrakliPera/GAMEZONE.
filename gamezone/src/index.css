@@ -58,6 +58,7 @@ body {
 }
 
 /* Images must not exceed their containers */
+
 .gamezone-app img {
   max-width: 100%;
 }
@@ -275,6 +276,59 @@ body {
 
   color: #ffffff !important;
   border: none;
+}
+
+/* ==================================
+   GAMES - LIGHT THEME
+================================== */
+
+/* Game cards */
+
+[data-theme="light"] #games .group {
+  background-color: #e7e4ef !important;
+  border-color: #d2cedd !important;
+}
+
+/* Image area */
+
+[data-theme="light"] #games .group > div:first-child {
+  background-color: #dedbe8 !important;
+}
+
+/* Information area */
+
+[data-theme="light"] #games .group > div:last-child {
+  background-color: #e7e4ef !important;
+}
+
+/* Card headings */
+
+[data-theme="light"] #games h3 {
+  color: #292638 !important;
+}
+
+/* Descriptions */
+
+[data-theme="light"] #games p {
+  color: #686477 !important;
+}
+
+/* Card borders */
+
+[data-theme="light"] #games [class*="border-white"] {
+  border-color: #d2cedd !important;
+}
+
+/* Gradient buttons */
+
+[data-theme="light"] #games button[class*="bg-linear-to-r"] {
+  color: #ffffff !important;
+}
+
+/* Favorite button icons */
+
+[data-theme="light"] #games button.text-white {
+  color: #ffffff !important;
 }
 
 /* ==================================
