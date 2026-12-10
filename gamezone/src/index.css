@@ -442,3 +442,37 @@ html:has(.gamezone-app[data-theme="light"])::-webkit-scrollbar-thumb:hover {
 [data-theme="light"] #products .group button.bg-linear-to-r {
   color: white !important;
 }
+/* ==================================
+   FORCE GAMEZONE DARK CARD COLORS
+   ================================== */
+
+/* DARK THEME - PRODUCTS */
+.gamezone-app[data-theme="dark"] #products .group {
+  background-color: #15151f !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+.gamezone-app[data-theme="dark"] #products .group > div:first-child {
+  background-color: #20202c !important;
+}
+
+/* DARK THEME - GAMES */
+.gamezone-app[data-theme="dark"] #games .group {
+  background-color: #15151f !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+.gamezone-app[data-theme="dark"] #games .group > div:first-child {
+  background-color: #20202c !important;
+}
+
+/* PRODUCT AND GAME TEXT */
+.gamezone-app[data-theme="dark"] #products .group h3,
+.gamezone-app[data-theme="dark"] #games .group h3 {
+  color: #ffffff !important;
+}
+
+.gamezone-app[data-theme="dark"] #products .group p,
+.gamezone-app[data-theme="dark"] #games .group p {
+  color: #9ca3af !important;
+}
