@@ -476,3 +476,28 @@ html:has(.gamezone-app[data-theme="light"])::-webkit-scrollbar-thumb:hover {
 .gamezone-app[data-theme="dark"] #games .group p {
   color: #9ca3af !important;
 }
+/* ==================================
+   DARK THEME - FILTERS & SORTING
+================================== */
+
+.gamezone-app[data-theme="dark"] #products > div:has(> div h3) {
+  color: #ffffff;
+}
+
+.gamezone-app[data-theme="dark"]
+  #products
+  .rounded-xl.border-gray-200.bg-gray-50 {
+  background-color: #151520 !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+.gamezone-app[data-theme="dark"] #products input,
+.gamezone-app[data-theme="dark"] #products select {
+  background-color: #09090f !important;
+  color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+.gamezone-app[data-theme="dark"] #products input::placeholder {
+  color: #9ca3af !important;
+}
